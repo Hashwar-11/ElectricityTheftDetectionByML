@@ -1,0 +1,11 @@
+-> Move into Project
+cd electricityTheftDetectionByML
+
+->Activate envronment
+conda activate electricity_theft
+
+-> Environment name
+electricity_theft
+
+-> Python version
+This environment uses python version 3.13 and with its all pactches
