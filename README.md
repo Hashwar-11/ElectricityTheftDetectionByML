@@ -341,7 +341,27 @@ streamlit run app.py
 ---
 
 ## 10. Results & Evaluation
-_(Fill in after experiments: 5-run table with mean ± std, model comparison chart, confusion matrix, ROC/PR curves.)_
+
+### Implemented LightGBM Baseline (`data_preprocessing_code.ipynb`)
+The current repository implements the end-to-end baseline pipeline in `data_preprocessing_code.ipynb` using:
+- **Data & Splits:** `sgcc_data.csv` (33,841 consumers, 1,034 chronologically sorted daily readings) split into **Train (21,657 / 64%)**, **Validation (5,415 / 16%)**, and **Test (6,769 / 20%)** using stratified splits (`random_state=42`).
+- **Preprocessing:** Row-wise linear interpolation (`axis=1, limit_area="inside"`) per split, followed by `SimpleImputer(strategy="median")` fit **only** on the training split.
+- **Imbalance Handling:** `scale_pos_weight = 8.3591` computed from training labels only (no SMOTE or scaling for LightGBM).
+- **Model & Early Stopping:** `LGBMClassifier` (`learning_rate=0.03`, `num_leaves=31`, `min_child_samples=30`, `subsample=0.8`, `colsample_bytree=0.8`, `reg_alpha=0.1`, `reg_lambda=1.0`) stopped at **iteration 469** monitoring validation ROC-AUC (`0.8284`).
+- **Threshold Optimization (Validation Only):** Sweeping `[0.10, 0.90]` yielded an optimal threshold of **`0.54`** (Validation F1 = `0.4800`).
+
+#### Untouched Test Set Results (`n = 6,769`, Threshold = `0.54`)
+| Metric | Score |
+|---|---|
+| **Accuracy** | `0.8876` |
+| **Precision** | `0.4718` |
+| **Recall** | `0.4398` |
+| **F1-score** | `0.4553` |
+| **ROC-AUC** | `0.8199` |
+| **PR-AUC (Average Precision)** | `0.4567` |
+
+- **Confusion Matrix:** `TN = 5,690`, `FP = 356`, `FN = 405`, `TP = 318`.
+- **Note on Future Extensions:** The planned 5-run CV, engineered statistical features, model comparison, and Streamlit `src/`/`app.py` modules described in Sections 4 and 7 are not yet implemented in code.
 
 ---
 
